@@ -1,0 +1,7 @@
+// On-device OCR. The engine and English model are served from this site.
+let W; const base = new URL(import.meta.env.BASE_URL + 'ocr/', location.href).href;
+export async function ocr(canvas, prog = () => {}) {
+  const { createWorker } = await import('tesseract.js'); if (!W) { const st = { cb: prog }; W = { st, w: await createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true, workerBlobURL: false, logger: (m) => m.status === 'recognizing text' && st.cb(m.progress) }) }; } W.st.cb = prog;
+  const k = Math.max(1, Math.min(3, 1600 / Math.max(canvas.width, canvas.height))); let c = canvas; if (k > 1.2) { c = document.createElement('canvas'); c.width = canvas.width * k; c.height = canvas.height * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, c.width, c.height); } const s = c === canvas ? 1 : k;
+  const { data } = await W.w.recognize(c, {}, { text: true, blocks: true }); const words = []; for (const b of data.blocks || []) for (const p of b.paragraphs) for (const l of p.lines) for (const w of l.words) words.push({ t: w.text, x: w.bbox.x0 / s, y: w.bbox.y0 / s, x1: w.bbox.x1 / s, y1: w.bbox.y1 / s, base: l.baseline?.y1 / s || w.bbox.y1 / s, c: w.confidence, lh: (l.bbox.y1 - l.bbox.y0) / s }); return { text: data.text, conf: data.confidence, words };
+}

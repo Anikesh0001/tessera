@@ -1,0 +1,11 @@
+// Shared bits for the bigger workspaces.
+import { h, put, btn } from './ui.js';
+export const pn = (title, body, ...acts) => h('section', { class: 'pn', 'aria-label': title || null }, (title || acts.length > 0) && h('div', { class: 'bar' }, title && h('span', { class: 'lbl' }, title), h('span', { class: 'sp' }), acts), body);
+export const inb = (...k) => h('div', { class: 'in stack' }, k);
+export function tabs(list, cur, on, label = 'View') { const el = h('div', { class: 'seg', role: 'tablist', 'aria-label': label }, list.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === cur), onclick: (e) => { for (const b of el.children) b.setAttribute('aria-selected', b === e.currentTarget); on(k); } }, l))); el.pick = (k) => { [...el.children].forEach((b, i) => b.setAttribute('aria-selected', list[i][0] === k)); }; return el; }
+export const canvasBlob = (c, t = 'image/png', q = 0.92) => new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('This picture is too large to save.'))), t, q));
+export function svgEl(s) { const d = new DOMParser().parseFromString(s, 'image/svg+xml').documentElement; return document.importNode(d, true); }
+export function beep(n = 3) { const c = new AudioContext(); for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.35; o.frequency.value = 880; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.32); } setTimeout(() => c.close(), n * 400 + 400); }
+export const modal = (title, body, foot) => { const d = h('dialog', { 'aria-label': title, onclose: () => d.remove() }, h('div', { class: 'dlg' }, h('h2', {}, title), body, h('div', { class: 'bar' }, foot, btn('Close', () => d.close())))); document.body.append(d); d.showModal(); return d; };
+export const history = (get, set, max = 60) => { let u = [], r = []; return { push() { u.push(get()); if (u.length > max) u.shift(); r = []; }, undo() { if (!u.length) return false; r.push(get()); set(u.pop()); return true; }, redo() { if (!r.length) return false; u.push(get()); set(r.pop()); return true; }, clear() { u = []; r = []; }, get can() { return [u.length > 0, r.length > 0]; } }; };
+void put;

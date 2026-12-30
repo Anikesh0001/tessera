@@ -1,0 +1,8 @@
+// The built site must keep working with no connection. BASE_URL=http://localhost:4180/ node tests/offline.mjs
+import { launch, BASE } from './lib.mjs'; const b = await launch(), c = await b.newContext(), p = await c.newPage(), er = []; p.on('pageerror', (e) => er.push(e.message));
+const ready = () => p.waitForFunction(() => document.querySelector('#work')?.dataset.ready, null, { timeout: 45000 }), ok = (n, v) => { console.log(v ? 'ok  ' : 'FAIL', n); if (!v) process.exitCode = 1; };
+await p.goto(BASE); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => { const k = (await caches.keys()).find((x) => x.startsWith('tessera-app')); return k && (await (await caches.open(k)).keys()).length > 185; }, null, { timeout: 20000 }); ok('app saved for offline use', true);
+await p.goto(BASE + 'tools/latex-editor/'); await ready(); const made = async () => { await p.waitForTimeout(800); const g = p.getByRole('button', { name: 'Make the PDF' }).last(); if (!(await p.locator('#work canvas').count())) await g.click().catch(() => {}); return p.waitForFunction(() => document.querySelector('#work canvas')?.width > 100, null, { timeout: 40000 }); }; await made(); ok('LaTeX made a PDF online', true); await p.waitForTimeout(1500);
+await c.setOffline(true); await p.reload(); await ready(); await made(); ok('LaTeX makes a PDF offline', true);
+for (const id of ['word-counter', 'loan-calculator', 'image-resize', 'json-studio', 'password-generator']) { await p.goto(BASE + 'tools/' + id + '/'); await ready(); ok(id + ' opens offline', (await p.locator('#work').getAttribute('data-ready')) === '1'); }
+ok('no page errors ' + er.join(' | '), !er.length); await b.close(); process.exit();

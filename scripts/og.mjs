@@ -1,0 +1,2 @@
+// Takes the share picture (public/og.png) from the running dev server. node scripts/og.mjs
+import { launch, BASE } from '../tests/lib.mjs'; const b = await launch(), p = await (await b.newContext({ viewport: { width: 1200, height: 630 }, colorScheme: 'light', reducedMotion: 'reduce' })).newPage(); await p.goto(BASE); await p.waitForSelector('.wall .t'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600); await p.screenshot({ path: 'public/og.png' }); await b.close(); process.exit();

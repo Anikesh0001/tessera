@@ -1,0 +1,14 @@
+Tessera is built on the work of many open source projects. Thank you to all of them.
+
+BUNDLED ENGINES AND DATA
+
+LaTeX Editor (tex/): TeX Live 2023 packages and fonts, each under its own free licence (mostly the LaTeX Project Public License, the GUST Font License and the SIL Open Font License). https://tug.org/texlive/ Packages are repacked without changes to their contents, apart from a generated file index and font maps.
+The TeX engine (XeTeX, pdfTeX, BibTeX, makeindex, dvipdfmx compiled to WebAssembly) is busytex, MIT licence, with the TeX programs under their own licences, including the GNU General Public License. Source: https://github.com/busytex/busytex
+Text recognition (ocr/): Tesseract and its English data, Apache License 2.0. https://github.com/tesseract-ocr/tesseract
+Person and face detection (models/, vision/): MediaPipe, Apache License 2.0. https://github.com/google-ai-edge/mediapipe
+SQLite (SQL tools): public domain, compiled to WebAssembly by sql.js, MIT licence. https://github.com/sql-js/sql.js
+PDF encryption and repair: qpdf, Apache License 2.0. https://github.com/qpdf/qpdf
+MP3 encoding: LAME, GNU Lesser General Public License. https://lame.sourceforge.io
+HEIC decoding: libheif and libde265 through heic-to, GNU Lesser General Public License 3. https://github.com/hoppergee/heic-to
+AVIF and WebP encoding: libaom, libavif and libwebp through jSquash, BSD licences and Apache License 2.0. https://github.com/jamsinclair/jSquash
+Noto fonts (fonts/): SIL Open Font License 1.1. https://fonts.google.com/noto

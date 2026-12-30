@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# local only
+NOTES.md
+seo/
+cs1/
+undefined/
+tests/reference-ids.txt
+scripts/parity.mjs
+tests/.media/
+.x*.mjs
+.env*

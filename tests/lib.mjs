@@ -1,0 +1,8 @@
+import { chromium, firefox, webkit } from 'playwright'; import os from 'node:os'; import fs from 'node:fs';
+// Use a specific browser with CHROME_PATH=...; otherwise Playwright's own Chromium.
+export const exe = process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH) ? process.env.CHROME_PATH : undefined, BASE = process.env.BASE_URL || 'http://localhost:5199/';
+const E = { firefox, webkit }[process.env.ENGINE];
+export const launch = (o = {}) => E ? E.launch() : chromium.launch({ executablePath: exe, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'], ...o });
+export async function page(b, id, o = {}) { const c = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...(!E && { permissions: ['clipboard-read', 'clipboard-write'] }), ...o }), p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/^(INFO|W\d{4}|I\d{4}|WARNING|this\.program):? /.test(m.text()) && p.errs.push(m.text())); await p.goto(BASE + (id ? 'tools/' + id + '/' : '')); if (id) await p.waitForFunction(() => document.querySelector('#work')?.dataset.ready, null, { timeout: 30000 }); return p; }
+export async function dl(p, act, to) { const [d] = await Promise.all([p.waitForEvent('download', { timeout: +process.env.DL || 20000 }), act()]); const f = to || os.tmpdir() + '/tess-' + Date.now() + '-' + d.suggestedFilename(); await d.saveAs(f); return { f, name: d.suggestedFilename(), b: fs.readFileSync(f) }; }
+setTimeout(() => { console.log('stopped: over the time limit'); process.exit(2); }, (+process.env.T_LIMIT || 80) * 1000).unref();

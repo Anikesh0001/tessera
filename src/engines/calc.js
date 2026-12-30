@@ -1,0 +1,16 @@
+import { h, put, form, rowsOut, errBox, debounce, copy, btn, save, table } from '../core/ui.js';
+import { opts, keep } from '../core/eng.js'; import { line, donut, hist } from '../core/chart.js'; import { toCSV } from '../core/data.js';
+export function view(box, r, id) {
+  if (typeof r === 'string') r = { text: r }; const k = []; if (!r) return put(box, h('p', { class: 'empty' }, 'Fill in the fields to see the answer.'));
+  if (r.main) k.push(h('div', { class: 'big' }, h('small', {}, r.main[0]), h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center' } }, h('strong', { style: { flex: 1, minWidth: 0 } }, r.main[1]), btn('', () => copy(String(r.main[1])), { ic: 'copy', cls: 'ghost', title: 'Copy answer' }))));
+  if (r.ratio) { const [a, b] = Array.isArray(r.ratio) ? r.ratio : String(r.ratio).split(':').map(Number); if (a > 0 && b > 0) k.push(h('div', { style: { padding: '18px', display: 'grid', placeItems: 'center' } }, h('div', { style: { aspectRatio: a + '/' + b, width: a >= b ? '220px' : 'auto', height: a >= b ? 'auto' : '220px', background: 'color-mix(in oklab,var(--c) 22%,var(--sf))', border: '2px solid var(--c)', borderRadius: '4px' } }))); }
+  if (r.rows) k.push(rowsOut(r.rows)); if (r.text) k.push(h('pre', { class: 'out', style: { whiteSpace: 'pre-wrap' } }, r.text)); if (r.donut) k.push(donut(r.donut)); if (r.line) k.push(line(r.line)); if (r.hist?.length > 1) k.push(hist(r.hist));
+  if (r.table) { const M = Math.max(...r.table.rows.flat().map((x) => x?.bar || 0), 1e-9); k.push(table(r.table.head, r.table.rows.map((q) => q.map((x) => (x && typeof x === 'object' && 'bar' in x ? h('i', { class: 'barc', style: { width: (x.bar / M) * 100 + '%', minWidth: '2px' } }) : x))))); if (r.table.rows.length > 11) k.push(h('div', { class: 'bar', style: { padding: '10px 12px', borderTop: '1px solid var(--line)' } }, btn('Download CSV', () => save(toCSV([r.table.head, ...r.table.rows.map((q) => q.map((x) => (x?.bar ?? x)))]), id + '.csv', 'text/csv'), { ic: 'down', cls: 'sm' }))); }
+  if (r.note) k.push(h('p', { class: 'note', style: { padding: '12px 16px', borderTop: k.length ? '1px solid var(--line)' : 0 } }, r.note)); put(box, k);
+}
+export default async function calc(root, d, ctx) {
+  const id = ctx.tool.id, o = opts(id, d.f), box = h('div', {}); let seq = 0;
+  const run = async () => { const my = ++seq; try { const r = await d.run(o); if (my === seq) view(box, r, id); } catch (e) { if (my === seq) put(box, h('div', { class: 'in' }, errBox(e))); } }, live = debounce(run, 40);
+  const left = h('div', { class: 'in' }), draw = () => put(left, d.presets && h('div', { class: 'bar', style: { marginBottom: '16px' } }, d.presets.map(([l, p]) => btn(l, () => { Object.assign(o, p); draw(); keep(id, d.f, o); run(); }, { cls: 'sm' }))), form(d.f || [], o, () => { keep(id, d.f, o); live(); }), d.note && h('p', { class: 'note', style: { marginTop: '14px' } }, d.note)); draw();
+  root.append(h('div', { class: 'side' }, h('section', { class: 'pn', 'aria-label': 'Values' }, left), h('section', { class: 'pn', 'aria-label': 'Answer', 'aria-live': 'polite' }, box))); if (d.tick) { const t = setInterval(() => document.hidden || run(), d.tick); ctx.clean(() => clearInterval(t)); } await run();
+}

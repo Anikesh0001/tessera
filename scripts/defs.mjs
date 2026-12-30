@@ -1,0 +1,3 @@
+// Loads every tool definition in Node.
+import fs from 'node:fs'; export const all = []; for (const f of fs.readdirSync('src/tools')) { const m = await import('../src/tools/' + f); for (const t of m.default) all.push({ id: t[0], name: t[1], cat: t[2], def: t[5] || {} }); }
+if ((process.argv[1] || '').endsWith('defs.mjs')) { const g = {}; for (const t of all) (g[t.def.e || 'text'] ??= []).push(t); for (const [k, v] of Object.entries(g)) console.log(k, v.length); for (const k of ['image', 'files', 'audio', 'video']) console.log('\n' + k + ':', (g[k] || []).map((t) => `${t.id}<${t.def.h || t.def.m || ''}|${(t.def.accept || '').replace(/image\//g, 'i/')}${t.def.multi ? '*' : ''}>`).join(' ')); }
